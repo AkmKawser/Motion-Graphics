@@ -15,8 +15,16 @@ def cmu_math(tex_str: str, font_size: int = 48, color=WHITE, **kwargs) -> Tex:
 def make_3b1b_pattern_circle(radius: float = 1.65, color: str = "#20E2B6") -> VGroup:
     """
     Recreates the iconic 3Blue1Brown teal dot-and-bar circle from Sample.mp4 (01:00).
+    Uses a semi-transparent dark backdrop inside the circle so the teal pattern pops
+    cleanly over the blurred video background.
     """
-    outer = Circle(radius=radius, stroke_color=WHITE, stroke_width=3)
+    outer = Circle(
+        radius=radius,
+        stroke_color=WHITE,
+        stroke_width=3,
+        fill_color=BLACK,
+        fill_opacity=0.35,
+    )
     pattern = VGroup()
     xs = np.linspace(-radius * 0.72, radius * 0.72, 5)
     ys = np.linspace(-radius * 0.72, radius * 0.72, 6)
@@ -24,7 +32,13 @@ def make_3b1b_pattern_circle(radius: float = 1.65, color: str = "#20E2B6") -> VG
         for c_idx, x in enumerate(xs):
             if x * x + y * y <= (radius * 0.82) ** 2:
                 if (r_idx + c_idx) % 2 == 0:
-                    elem = Dot(point=np.array([x, y, 0.0]), radius=0.11, fill_color=color, fill_opacity=1.0, stroke_width=0)
+                    elem = Dot(
+                        point=np.array([x, y, 0.0]),
+                        radius=0.11,
+                        fill_color=color,
+                        fill_opacity=1.0,
+                        stroke_width=0,
+                    )
                 else:
                     elem = RoundedRectangle(
                         width=0.34,
@@ -42,7 +56,13 @@ def make_3b1b_lightbulb_circle(radius: float = 1.65) -> VGroup:
     """
     Recreates the iconic 3Blue1Brown yellow lightbulb circle from Sample.mp4 (01:03).
     """
-    outer = Circle(radius=radius, stroke_color=WHITE, stroke_width=3)
+    outer = Circle(
+        radius=radius,
+        stroke_color=WHITE,
+        stroke_width=3,
+        fill_color=BLACK,
+        fill_opacity=0.35,
+    )
 
     bulb_top = Circle(
         radius=0.46,
@@ -84,17 +104,14 @@ def make_3b1b_lightbulb_circle(radius: float = 1.65) -> VGroup:
 class Component1Scene(Scene):
     """
     Segment 1: 69.50s -> 86.60s (Exact duration: 17.10s)
-    Styled directly after Sample.mp4 (01:21 - 01:28 & 11:15):
-    - Authentic LaTeX Computer Modern Serif title written stroke-by-stroke (`Write`)
-    - Full-width curly LaTeX overbrace (`Brace` + `GrowFromCenter`)
-    - Three crisp white-bordered 3b1b panels with internal animated mathematical/geometric graphics
-    - Yellow SurroundingRectangle highlights and bottom curly underbrace summary
+    Transparent overlay version (-t):
+    Floats over the extremely blurred, darkened professor video.
     """
 
     TARGET_DURATION = 17.10
+    EXIT_FADE = 0.45
 
     def construct(self):
-        # Top Computer Modern title (just like "Compression is Intelligence" at 01:21 in Sample.mp4)
         title = cmu_text(
             "1.\\ Discipline, Manners \\& Etiquette",
             font_size=60,
@@ -102,15 +119,13 @@ class Component1Scene(Scene):
         )
         title.to_edge(UP, buff=0.65)
 
-        # Three crisp white-bordered panels below a full-width curly brace (like Sample.mp4 01:22)
-        p1_frame = Rectangle(width=4.0, height=2.35, stroke_color=WHITE, stroke_width=2.5)
-        p2_frame = Rectangle(width=4.0, height=2.35, stroke_color=WHITE, stroke_width=2.5)
-        p3_frame = Rectangle(width=4.0, height=2.35, stroke_color=WHITE, stroke_width=2.5)
+        p1_frame = Rectangle(width=4.0, height=2.35, stroke_color=WHITE, stroke_width=2.5, fill_color=BLACK, fill_opacity=0.35)
+        p2_frame = Rectangle(width=4.0, height=2.35, stroke_color=WHITE, stroke_width=2.5, fill_color=BLACK, fill_opacity=0.35)
+        p3_frame = Rectangle(width=4.0, height=2.35, stroke_color=WHITE, stroke_width=2.5, fill_color=BLACK, fill_opacity=0.35)
         frames = VGroup(p1_frame, p2_frame, p3_frame).arrange(RIGHT, buff=0.45).move_to(DOWN * 0.15)
 
         top_brace = Brace(frames, UP, buff=0.22)
 
-        # t = 0.0s -> 3.0s: Write title and grow full-width brace + panel frames
         self.play(Write(title), run_time=1.8)
         self.play(
             GrowFromCenter(top_brace),
@@ -119,9 +134,9 @@ class Component1Scene(Scene):
             ShowCreation(p3_frame),
             run_time=1.4,
         )
-        self.wait(1.4)  # reaches t = 4.6s (~74.1s in video, right as professor says "discipline")
+        self.wait(1.4)
 
-        # Panel 1: Discipline (stepped teal blocks like Sample.mp4 01:24 left panel)
+        # Panel 1: Discipline
         lbl1 = cmu_text("Discipline", font_size=38, color=BLUE_C).move_to(p1_frame.get_top() + DOWN * 0.42)
         bars1 = VGroup(
             Rectangle(width=3.2, height=0.32, fill_color=BLUE_D, fill_opacity=0.9, stroke_color=WHITE, stroke_width=1.5),
@@ -136,7 +151,7 @@ class Component1Scene(Scene):
         self.play(Write(lbl1), FadeIn(bars1, UP * 0.15), ShowCreation(hl1), run_time=1.0)
         self.wait(0.2)
 
-        # Panel 2: Manners (warm histogram bars like Sample.mp4 01:24 center panel)
+        # Panel 2: Manners
         lbl2 = cmu_text("Manners", font_size=38, color=TEAL_C).move_to(p2_frame.get_top() + DOWN * 0.42)
         heights = [0.45, 0.85, 0.65, 1.05, 0.75]
         colors2 = ["#E65A4C", "#F08050", "#D95B82", "#C7519C", TEAL_C]
@@ -155,12 +170,11 @@ class Component1Scene(Scene):
         )
         self.wait(0.2)
 
-        # Panel 3: Etiquette (precision number-line / bit-interval bars like Sample.mp4 01:24 right panel)
+        # Panel 3: Etiquette
         lbl3 = cmu_text("Etiquette", font_size=38, color=YELLOW).move_to(p3_frame.get_top() + DOWN * 0.42)
         num_line = NumberLine(x_range=[0, 4, 1], width=3.2, stroke_color=GREY_B, stroke_width=2).move_to(p3_frame.get_center() + UP * 0.02)
         tier1 = Rectangle(width=3.2, height=0.25, fill_color=BLUE_D, fill_opacity=0.9, stroke_color=WHITE, stroke_width=1.2).next_to(num_line, DOWN, buff=0.14)
         tier2 = Rectangle(width=2.1, height=0.25, fill_color=TEAL_D, fill_opacity=0.9, stroke_color=WHITE, stroke_width=1.2).next_to(tier1, DOWN, buff=0.06)
-        bars3 = VGroup(num_line, tier1, tier2)
         hl3 = SurroundingRectangle(p3_frame, color=YELLOW, buff=0.06, stroke_width=3)
 
         self.play(
@@ -173,7 +187,6 @@ class Component1Scene(Scene):
             run_time=1.0,
         )
 
-        # Wait until "inculcate for long time throughout the whole lifelong stages and levels" (~t = 11.2s)
         self.wait(2.8)
 
         bottom_brace = Brace(frames, DOWN, buff=0.22)
@@ -190,22 +203,21 @@ class Component1Scene(Scene):
             run_time=1.5,
         )
 
-        remaining = self.TARGET_DURATION - self.time
-        if remaining > 0:
-            self.wait(remaining)
+        hold_time = self.TARGET_DURATION - self.time - self.EXIT_FADE
+        if hold_time > 0:
+            self.wait(hold_time)
+        self.play(FadeOut(Group(*self.mobjects)), run_time=self.EXIT_FADE)
 
 
 class Component2Scene(Scene):
     """
     Segment 2: 89.50s -> 101.60s (Exact duration: 12.10s)
-    Styled directly after Sample.mp4 (01:00 - 01:18 "Compression is Intelligence"):
-    - Computer Modern Serif words above two large white circles
-    - Left circle: 3Blue1Brown teal dot-and-bar matrix pattern
-    - Right circle: 3Blue1Brown yellow glowing lightbulb with rays
-    - Smooth LaTeX arrow and title expansion
+    Transparent overlay version (-t):
+    Floats over the extremely blurred, darkened professor video.
     """
 
     TARGET_DURATION = 12.10
+    EXIT_FADE = 0.45
 
     def construct(self):
         left_circle = make_3b1b_pattern_circle(radius=1.65, color="#20E2B6").move_to(LEFT * 3.35 + DOWN * 0.55)
@@ -219,11 +231,10 @@ class Component2Scene(Scene):
         top_word_right.next_to(right_circle, UP, buff=0.55)
         top_word_mid.move_to((top_word_left.get_right() + top_word_right.get_left()) / 2)
 
-        # t = 0.0s -> 3.0s: Draw left circle + Write "2. Excellence in Education" + right lightbulb circle
         self.play(
             Write(top_word_left),
             ShowCreation(left_circle[0]),
-            LaggedStartMap(FadeIn, left_circle[1], run_time=1.2),
+            LaggedStart(*(FadeIn(m) for m in left_circle[1])),
             run_time=1.4,
         )
         self.play(
@@ -231,14 +242,12 @@ class Component2Scene(Scene):
             Write(top_word_right),
             ShowCreation(right_circle[0]),
             FadeIn(right_circle[1:4], scale=0.85),
-            LaggedStartMap(ShowCreation, right_circle[4], run_time=1.0),
+            LaggedStart(*(ShowCreation(r) for r in right_circle[4])),
             run_time=1.5,
         )
 
-        # Wait until professor says "by the school authority, experienced teachers..." (~t = 6.2s)
         self.wait(3.3)
 
-        # Morph top headers into two-line 3b1b labels with an arrow between them (just like Sample.mp4 01:13!)
         new_left = VGroup(
             cmu_text("Dedicated", font_size=36, color="#20E2B6"),
             cmu_text("School Authority", font_size=50, color="#20E2B6"),
@@ -264,18 +273,19 @@ class Component2Scene(Scene):
             run_time=1.4,
         )
 
-        remaining = self.TARGET_DURATION - self.time
-        if remaining > 0:
-            self.wait(remaining)
+        hold_time = self.TARGET_DURATION - self.time - self.EXIT_FADE
+        if hold_time > 0:
+            self.wait(hold_time)
+        self.play(FadeOut(Group(*self.mobjects)), run_time=self.EXIT_FADE)
 
 
 class Component3Scene(Scene):
     """
     Segment 3: 111.40s -> 129.80s (Exact duration: 18.40s)
-    Styled after Sample.mp4 (01:44 - 02:02 side-by-side Information & Entropy graphs).
     """
 
     TARGET_DURATION = 18.40
+    EXIT_FADE = 0.45
 
     def construct(self):
         title = cmu_text(
@@ -287,7 +297,6 @@ class Component3Scene(Scene):
         self.play(Write(title), run_time=1.6)
         self.wait(2.4)
 
-        # Left side: Mental Fitness curve + axes (like Sample.mp4 01:45 left graph)
         lbl_left = cmu_text("Mental Fitness", font_size=46, color=BLUE_C).move_to(LEFT * 3.4 + UP * 1.35)
         axes_l = Axes(
             x_range=[0, 5, 1],
@@ -298,7 +307,6 @@ class Component3Scene(Scene):
         ).move_to(LEFT * 3.4 + DOWN * 0.65)
         curve = axes_l.get_graph(lambda x: 0.6 + 2.8 * (1 - np.exp(-0.65 * x)), color=BLUE_C, stroke_width=4)
 
-        # Right side: Physical Fitness & Leadership bar chart (like Sample.mp4 01:45 right histogram)
         lbl_right = cmu_text("Physical \\& Leadership", font_size=46, color=YELLOW).move_to(RIGHT * 3.4 + UP * 1.35)
         base_line = Line(RIGHT * 1.0 + DOWN * 2.05, RIGHT * 5.8 + DOWN * 2.05, stroke_color=GREY_B, stroke_width=2)
         bar_hs = [1.2, 1.65, 1.45, 2.05, 1.85, 2.45]
@@ -326,18 +334,19 @@ class Component3Scene(Scene):
 
         self.play(GrowFromCenter(brace), Write(footer), run_time=1.4)
 
-        remaining = self.TARGET_DURATION - self.time
-        if remaining > 0:
-            self.wait(remaining)
+        hold_time = self.TARGET_DURATION - self.time - self.EXIT_FADE
+        if hold_time > 0:
+            self.wait(hold_time)
+        self.play(FadeOut(Group(*self.mobjects)), run_time=self.EXIT_FADE)
 
 
 class SchoolHighlightsScene(Scene):
     """
     Segment 4: 147.30s -> 161.90s (Exact duration: 14.60s)
-    Styled after Sample.mp4 (04:18 & 23:55 stacked probability/feature blocks + Computer Modern labels).
     """
 
     TARGET_DURATION = 14.60
+    EXIT_FADE = 0.45
 
     def construct(self):
         title = cmu_text(
@@ -349,7 +358,6 @@ class SchoolHighlightsScene(Scene):
         self.play(Write(title), run_time=1.5)
         self.wait(1.0)
 
-        # Three stepped 3b1b blocks (like Sample.mp4 04:19 / 05:00)
         b1 = Rectangle(width=3.6, height=1.2, fill_color="#E65A4C", fill_opacity=0.9, stroke_color=WHITE, stroke_width=2)
         b2 = Rectangle(width=3.6, height=1.7, fill_color="#D95B82", fill_opacity=0.9, stroke_color=WHITE, stroke_width=2)
         b3 = Rectangle(width=3.6, height=2.2, fill_color=TEAL_C, fill_opacity=0.9, stroke_color=WHITE, stroke_width=2)
@@ -361,7 +369,7 @@ class SchoolHighlightsScene(Scene):
 
         s1 = cmu_text("Character", font_size=32, color="#E65A4C").next_to(b1, DOWN, buff=0.3)
         s2 = cmu_text("Intellect", font_size=32, color="#D95B82").next_to(b2, DOWN, buff=0.3)
-        s3 = cmu_text("Mentorship", font_size=32, color=TEAL_C).next_to(b3, DOWN, buff=0.3)
+        s3 = cmu_text("Mentorship", font_size=32, color=TEAL_C").next_to(b3, DOWN, buff=0.3)
 
         self.play(FadeIn(b1, UP * 0.2), Write(t1), Write(s1), run_time=1.2)
         self.wait(0.8)
@@ -372,18 +380,19 @@ class SchoolHighlightsScene(Scene):
         hl = SurroundingRectangle(b3, color=YELLOW, buff=0.08, stroke_width=3.5)
         self.play(ShowCreation(hl), run_time=0.9)
 
-        remaining = self.TARGET_DURATION - self.time
-        if remaining > 0:
-            self.wait(remaining)
+        hold_time = self.TARGET_DURATION - self.time - self.EXIT_FADE
+        if hold_time > 0:
+            self.wait(hold_time)
+        self.play(FadeOut(Group(*self.mobjects)), run_time=self.EXIT_FADE)
 
 
 class ContactCTAScene(Scene):
     """
     Segment 5: 174.50s -> 190.50s (Exact duration: 16.00s)
-    Styled after Sample.mp4 (23:55 4-quadrant white divider layout + 30:55 centered serif CTA).
     """
 
     TARGET_DURATION = 16.00
+    EXIT_FADE = 0.45
 
     def construct(self):
         h_line = Line(LEFT * 6.5, RIGHT * 6.5, stroke_color=GREY_B, stroke_width=2)
@@ -421,6 +430,7 @@ class ContactCTAScene(Scene):
         self.play(Write(q1), Write(q2), run_time=1.4)
         self.play(Write(q3), Write(q4), ShowCreation(box), run_time=1.5)
 
-        remaining = self.TARGET_DURATION - self.time
-        if remaining > 0:
-            self.wait(remaining)
+        hold_time = self.TARGET_DURATION - self.time - self.EXIT_FADE
+        if hold_time > 0:
+            self.wait(hold_time)
+        self.play(FadeOut(Group(*self.mobjects)), run_time=self.EXIT_FADE)

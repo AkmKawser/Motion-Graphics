@@ -12,3 +12,6 @@ __pycache__/
 # OS & editor files
 .DS_Store
 Thumbs.db
+
+# Large intermediate ProRes 4444 alpha renders (>100 MB GitHub limit)
+Manim/renders/*.mov
