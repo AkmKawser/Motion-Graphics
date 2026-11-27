@@ -1,0 +1,14 @@
+# Virtual environments
+.venv/
+Manim/.venv/
+venv/
+ENV/
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# OS & editor files
+.DS_Store
+Thumbs.db
